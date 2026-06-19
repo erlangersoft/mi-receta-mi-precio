@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi Receta, Mi Precio · CATEC | Semana C</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary:   '#1F3F91',
+            plight:    '#2A57C5',
+            pdark:     '#141E38',
+            accent:    '#E3373A',
+            alight:    '#F47D7F',
+            acream:    '#F2F4FA',
+            danger:    '#A71822',
+            cream:     '#EEF2F8',
+            ink:       '#131A2D',
+            muted:     '#5F677C',
+          },
+          fontFamily: { sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'] },
+        }
+      }
+    }
+  </script>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      background:
+        radial-gradient(circle at 8% 15%, rgba(227, 55, 58, 0.15), transparent 30%),
+        radial-gradient(circle at 92% 10%, rgba(31, 63, 145, 0.16), transparent 34%),
+        linear-gradient(180deg, #f7f9ff 0%, #eef2f8 52%, #e7edf7 100%);
+      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      color: #131A2D;
+    }
+    input[type=range] {
+      -webkit-appearance: none; appearance: none;
+      height: 6px; border-radius: 3px; background: #D3DCEB; outline: none; width: 100%;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none;
+      width: 22px; height: 22px; border-radius: 50%;
+      background: #E3373A; cursor: pointer;
+      border: 3px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.22);
+    }
+    input[type=range]::-moz-range-thumb {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: #E3373A; cursor: pointer;
+      border: 3px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.22);
+    }
+    input[type=number]::-webkit-inner-spin-button { opacity: 0.4; }
+    .card {
+      background: rgba(255, 255, 255, 0.92);
+      border-radius: 16px;
+      border: 1px solid #D7DFEE;
+      box-shadow: 0 10px 32px rgba(20, 30, 56, 0.09);
+      -webkit-backdrop-filter: blur(2px);
+      backdrop-filter: blur(2px);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #1F3F91 0%, #2A57C5 100%);
+      color: white; border-radius: 12px;
+      font-weight: 700; font-size: 0.875rem;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 14px 20px; transition: background 0.15s, transform 0.1s;
+      box-shadow: 0 8px 18px rgba(31, 63, 145, 0.25);
+    }
+    .btn-primary:hover { background: linear-gradient(135deg, #1a3479 0%, #2449aa 100%); }
+    .btn-primary:active { transform: scale(0.97); }
+    .btn-wa {
+      background: white; color: #128C7E; border: 2px solid #25D366; border-radius: 12px;
+      font-weight: 700; font-size: 0.875rem;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 14px 20px; transition: background 0.15s, transform 0.1s;
+    }
+    .btn-wa:hover { background: #f0fdf4; }
+    .btn-wa:active { transform: scale(0.97); }
+    .field {
+      width: 100%; border: 1.5px solid #CCD6E8; border-radius: 10px;
+      padding: 8px 12px; font-size: 0.875rem; font-weight: 500;
+      color: #1F2937; background: white; outline: none;
+      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+      transition: border-color 0.15s;
+    }
+    .field:focus { border-color: #E3373A; }
+    .field-sm { padding: 6px 8px; font-size: 0.8rem; border-radius: 8px; }
+    @keyframes slideUp { from { transform: translateY(16px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    @keyframes fadeIn  { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes tipFade { 0%,100% { opacity: 1; } 10%,90% { opacity: 1; } 0% { opacity: 0; } }
+    .toast { animation: slideUp 0.25s ease forwards; }
+    .tip-text { animation: fadeIn 0.5s ease; }
+    ::-webkit-scrollbar { width: 6px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #dce3ef; }
+    ::-webkit-scrollbar-thumb { background: #a8b5cd; border-radius: 4px; }
+    select.field-sm { cursor: pointer; }
+
+    .brand-header {
+      background:
+        linear-gradient(105deg, rgba(227, 55, 58, 0.16) 0%, rgba(227, 55, 58, 0) 35%),
+        linear-gradient(250deg, rgba(42, 87, 197, 0.18) 8%, rgba(42, 87, 197, 0) 42%),
+        #131a2d;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .logo-catec {
+      width: 96px;
+      height: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.35));
+    }
+
+    .week-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(227, 55, 58, 0.2);
+      color: #ffd8d9;
+      border: 1px solid rgba(227, 55, 58, 0.45);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 640px) {
+      .logo-catec { width: 74px; }
+      .week-badge { padding: 4px 8px; font-size: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <template id="__bundler_thumbnail" data-bg-color="#0B4F6C">
+    <svg viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg">
+      <rect width="1200" height="800" fill="#141E38"/>
+      <g transform="translate(600 330)" fill="none" stroke="#E3373A" stroke-width="22" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M-90 40 A60 60 0 0 1 -69 -78 A77 77 0 0 1 -53 -101 A75 75 0 0 1 53 -101 A77 77 0 0 1 69 -78 A60 60 0 0 1 90 40 Z"/>
+        <line x1="-90" y1="0" x2="90" y2="0"/>
+      </g>
+      <text x="600" y="500" font-family="Plus Jakarta Sans, sans-serif" font-size="64" font-weight="800" fill="#FFFFFF" text-anchor="middle">Mi Receta, Mi Precio</text>
+      <text x="600" y="560" font-family="Plus Jakarta Sans, sans-serif" font-size="34" font-weight="600" fill="#8DA9F2" text-anchor="middle" letter-spacing="2">CATEC · SEMANA C</text>
+    </svg>
+  </template>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo, useCallback, useRef } = React;
+
+    // ── Inline SVG Icons ─────────────────────────────────────────
+    const Icon = ({ d, size = 18, color = 'currentColor', fill = 'none', strokeWidth = 2, viewBox = '0 0 24 24', children }) => (
+      <svg width={size} height={size} viewBox={viewBox} fill={fill} stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+        {d ? <path d={d} /> : children}
+      </svg>
+    );
+    const ChefHat    = (p) => <Icon {...p}><path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z"/><line x1="6" y1="17" x2="18" y2="17"/></Icon>;
+    const Package    = (p) => <Icon {...p}><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></Icon>;
+    const Calculator = (p) => <Icon {...p}><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="12" y2="14"/><line x1="8" y1="18" x2="10" y2="18"/></Icon>;
+    const TrendingUp = (p) => <Icon {...p}><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></Icon>;
+    const AlertTriangle = (p) => <Icon {...p}><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></Icon>;
+    const CheckCircle = (p) => <Icon {...p}><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></Icon>;
+    const Zap        = (p) => <Icon {...p}><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></Icon>;
+    const ScaleIcon  = (p) => <Icon {...p}><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></Icon>;
+    const ShoppingBag = (p) => <Icon {...p}><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></Icon>;
+    const Lightbulb  = (p) => <Icon {...p}><line x1="9" y1="18" x2="15" y2="18"/><line x1="10" y1="22" x2="14" y2="22"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/></Icon>;
+    const ArrowRight = (p) => <Icon {...p}><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></Icon>;
+    const Save       = (p) => <Icon {...p}><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></Icon>;
+    const Share2     = (p) => <Icon {...p}><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></Icon>;
+    const Trash2     = (p) => <Icon {...p}><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></Icon>;
+    const Plus       = (p) => <Icon {...p}><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></Icon>;
+
+    // ── Colors (for inline styles) ───────────────────────────────
+    const C = {
+      primary: '#1F3F91', plight: '#2A57C5', pdark: '#141E38',
+      accent: '#E3373A', acream: '#F2F4FA', alight: '#F47D7F',
+      danger: '#A71822', cream: '#EEF2F8', ink: '#131A2D', muted: '#5F677C',
+    };
+
+    // ── Helpers ──────────────────────────────────────────────────
+    let _uid = 200;
+    const uid = () => ++_uid;
+
+    const fmtBs = (n) => {
+      if (!isFinite(n) || isNaN(n)) return 'Bs. 0,00';
+      return 'Bs. ' + n.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    };
+    const fmtN = (n, d = 0) => {
+      if (!isFinite(n) || isNaN(n)) return '0';
+      return n.toFixed(d).replace('.', ',');
+    };
+
+    function ingredientCost({ usedQty, usedUnit, purchasePrice, purchaseUnit }) {
+      let qty = parseFloat(usedQty) || 0;
+      const price = parseFloat(purchasePrice) || 0;
+      if (usedUnit === 'g'  && purchaseUnit === 'kg') qty /= 1000;
+      if (usedUnit === 'ml' && purchaseUnit === 'L')  qty /= 1000;
+      return qty * price;
+    }
+
+    // ── Data ─────────────────────────────────────────────────────
+    const RECIPES = {
+      marraqueta: {
+        id: 'marraqueta', icon: '🍞', name: 'Marraqueta tradicional',
+        desc: 'El pan más popular de Bolivia, crujiente por fuera y esponjoso por dentro.',
+        pieces: 40, waste: 5, fixed: 3, margin: 60,
+        ings: [
+          { name: 'Harina de trigo 0000',  usedQty: 1000, usedUnit: 'g',      purchasePrice: 6,    purchaseUnit: 'kg' },
+          { name: 'Levadura seca activa',   usedQty: 15,   usedUnit: 'g',      purchasePrice: 45,   purchaseUnit: 'kg' },
+          { name: 'Sal fina',               usedQty: 20,   usedUnit: 'g',      purchasePrice: 3,    purchaseUnit: 'kg' },
+          { name: 'Agua tibia',             usedQty: 600,  usedUnit: 'ml',     purchasePrice: 0.5,  purchaseUnit: 'L'  },
+          { name: 'Manteca vegetal',        usedQty: 30,   usedUnit: 'g',      purchasePrice: 15,   purchaseUnit: 'kg' },
+        ]
+      },
+      cunape: {
+        id: 'cunape', icon: '🧀', name: 'Cuñapé',
+        desc: 'Bocadito cruceño de almidón de yuca y queso, irresistible recién salido del horno.',
+        pieces: 30, waste: 8, fixed: 2.5, margin: 70,
+        ings: [
+          { name: 'Almidón de yuca',        usedQty: 500,  usedUnit: 'g',      purchasePrice: 12,   purchaseUnit: 'kg' },
+          { name: 'Queso fresco rallado',   usedQty: 300,  usedUnit: 'g',      purchasePrice: 30,   purchaseUnit: 'kg' },
+          { name: 'Huevos frescos',         usedQty: 2,    usedUnit: 'unidad', purchasePrice: 1.5,  purchaseUnit: 'unidad' },
+          { name: 'Leche entera',           usedQty: 80,   usedUnit: 'ml',     purchasePrice: 8,    purchaseUnit: 'L'  },
+          { name: 'Sal fina',               usedQty: 5,    usedUnit: 'g',      purchasePrice: 3,    purchaseUnit: 'kg' },
+        ]
+      },
+      torta: {
+        id: 'torta', icon: '🎂', name: 'Torta de chocolate 20 cm',
+        desc: 'Bizcocho húmedo con ganache, ideal para pedidos de cumpleaños y eventos.',
+        pieces: 10, waste: 3, fixed: 5, margin: 80,
+        ings: [
+          { name: 'Harina de trigo',        usedQty: 250,  usedUnit: 'g',      purchasePrice: 6,    purchaseUnit: 'kg' },
+          { name: 'Azúcar blanca',          usedQty: 200,  usedUnit: 'g',      purchasePrice: 7,    purchaseUnit: 'kg' },
+          { name: 'Cacao en polvo',         usedQty: 60,   usedUnit: 'g',      purchasePrice: 45,   purchaseUnit: 'kg' },
+          { name: 'Mantequilla sin sal',    usedQty: 125,  usedUnit: 'g',      purchasePrice: 30,   purchaseUnit: 'kg' },
+          { name: 'Huevos frescos',         usedQty: 3,    usedUnit: 'unidad', purchasePrice: 1.5,  purchaseUnit: 'unidad' },
+          { name: 'Leche entera',           usedQty: 120,  usedUnit: 'ml',     purchasePrice: 8,    purchaseUnit: 'L'  },
+          { name: 'Polvo de hornear',       usedQty: 8,    usedUnit: 'g',      purchasePrice: 50,   purchaseUnit: 'kg' },
+          { name: 'Esencia de vainilla',    usedQty: 5,    usedUnit: 'ml',     purchasePrice: 15,   purchaseUnit: 'L'  },
+        ]
+      }
+    };
+
+    const TIPS = [
+      { text: 'Comprar harina en sacos de 50 kg puede bajar tu costo de materia prima entre un 10% y 15%, dependiendo del proveedor. Vale la pena calcular el ahorro.', by: 'Chef Rodrigo V.' },
+      { text: 'Tu tiempo tiene valor. Si dedicás 2 horas a una hornada, calculá cuánto vale esa hora y sumala a los costos fijos. Así nunca trabajás gratis.', by: 'Chef Rodrigo V.' },
+      { text: 'Para el cuñapé, usá al menos un 8% de merma: la masa pierde humedad en reposo y algunas piezas pueden rajarse al hornear. Mejor que sobre margen.', by: 'Chef Rodrigo V.' },
+      { text: 'Un margen del 60–80% en pastelería es saludable. Si estás por debajo del 40%, revisá tus proveedores o el tamaño de las porciones antes de bajar precios.', by: 'Chef Rodrigo V.' },
+    ];
+
+    const QTY_UNITS = ['g', 'kg', 'ml', 'L', 'unidad'];
+    const BUY_UNITS = ['kg', 'L', 'unidad'];
+
+    // ── App ──────────────────────────────────────────────────────
+    function App() {
+      const initRecipe = (id) => {
+        const r = RECIPES[id];
+        return {
+          ings:   r.ings.map(i => ({ ...i, id: uid() })),
+          pieces: r.pieces, waste: r.waste, fixed: r.fixed, margin: r.margin,
+        };
+      };
+
+      const [recipeId, setRecipeId] = useState('marraqueta');
+      const [ings,    setIngs]    = useState(() => initRecipe('marraqueta').ings);
+      const [pieces,  setPieces]  = useState(RECIPES.marraqueta.pieces);
+      const [waste,   setWaste]   = useState(RECIPES.marraqueta.waste);
+      const [fixed,   setFixed]   = useState(RECIPES.marraqueta.fixed);
+      const [margin,  setMargin]  = useState(RECIPES.marraqueta.margin);
+      const [scale,   setScale]   = useState('');
+      const [toast,   setToast]   = useState(null);
+      const [tipIdx,  setTipIdx]  = useState(0);
+      const toastTimer = useRef(null);
+
+      const pickRecipe = (id) => {
+        const s = initRecipe(id);
+        setRecipeId(id); setIngs(s.ings);
+        setPieces(s.pieces); setWaste(s.waste); setFixed(s.fixed); setMargin(s.margin);
+        setScale('');
+      };
+
+      useEffect(() => {
+        const t = setInterval(() => setTipIdx(i => (i + 1) % TIPS.length), 9000);
+        return () => clearInterval(t);
+      }, []);
+
+      const showToast = (msg) => {
+        setToast(msg);
+        clearTimeout(toastTimer.current);
+        toastTimer.current = setTimeout(() => setToast(null), 3200);
+      };
+
+      const updateIng = (id, field, val) =>
+        setIngs(prev => prev.map(i => i.id === id ? { ...i, [field]: val } : i));
+      const removeIng = (id) => setIngs(prev => prev.filter(i => i.id !== id));
+      const addIng    = ()   => setIngs(prev => [...prev, {
+        id: uid(), name: '', usedQty: 100, usedUnit: 'g', purchasePrice: 0, purchaseUnit: 'kg'
+      }]);
+
+      // ── Derived ────────────────────────────────────────────────
+      const calc = useMemo(() => {
+        const ingCost  = ings.reduce((s, i) => s + ingredientCost(i), 0);
+        const wasteAmt = ingCost * (waste / 100);
+        const fixN     = parseFloat(fixed) || 0;
+        const total    = ingCost + wasteAmt + fixN;
+        const cpu      = pieces > 0 ? total / pieces : 0;
+        const price    = cpu * (1 + margin / 100);
+        const profit   = price - cpu;
+        const profitPct = cpu > 0 ? (profit / cpu) * 100 : 0;
+        const breakEven = profit > 0 && fixN > 0 ? Math.ceil(fixN / profit) : 0;
+        return { ingCost, wasteAmt, total, cpu, price, profit, profitPct, breakEven };
+      }, [ings, pieces, waste, fixed, margin]);
+
+      const scaledIngs = useMemo(() => {
+        const t = parseFloat(scale);
+        if (!t || t <= 0 || pieces <= 0) return [];
+        const f = t / pieces;
+        return ings.map(i => ({ ...i, scaledQty: (parseFloat(i.usedQty) || 0) * f }));
+      }, [scale, ings, pieces]);
+
+      const profitMsg = useMemo(() => {
+        if (margin < 30) return { txt: 'Ojo: con este margen apenas cubrís costos. ¿Subimos un poco el precio?', kind: 'warn' };
+        if (margin < 50) return { txt: 'Podés vender, pero aún hay margen para mejorar tu rentabilidad.', kind: 'info' };
+        return { txt: '¡Vas bien! Este precio te deja buena rentabilidad.', kind: 'ok' };
+      }, [margin]);
+
+      const shareWA = () => {
+        const r = RECIPES[recipeId];
+        const t = encodeURIComponent(
+          `📊 *Mi Receta, Mi Precio* — CATEC (Semana C)\n\n` +
+          `Receta: ${r.name}\n` +
+          `💰 Costo por unidad: ${fmtBs(calc.cpu)}\n` +
+          `🏷️ Precio sugerido: ${fmtBs(calc.price)}\n` +
+          `📈 Ganancia: ${fmtBs(calc.profit)} por unidad\n\n` +
+          `Calculado con la app de CATEC para Semana C\ncatec.bo`
+        );
+        window.open(`https://wa.me/?text=${t}`, '_blank');
+      };
+
+      // ── Render ─────────────────────────────────────────────────
+      return (
+        <div className="min-h-screen font-sans" style={{ background: C.cream }}>
+
+          {/* HEADER */}
+          <header className="sticky top-0 z-50 brand-header" style={{ boxShadow: '0 10px 24px rgba(20,30,56,0.28)' }}>
+            <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <img src="img/logo.png" alt="Logo CATEC" className="logo-catec" />
+                <div>
+                  <p className="font-extrabold text-white leading-none tracking-tight text-lg">CATEC</p>
+                  <p className="text-xs font-medium leading-none mt-0.5" style={{ color: 'rgba(255,255,255,0.72)' }}>Calculadora de Costos</p>
+                </div>
+              </div>
+              <div className="text-right">
+                <span className="week-badge">Semana C</span>
+                <p className="font-bold text-sm leading-none mt-2" style={{ color: '#D6E1FF' }}>Mi Receta, Mi Precio</p>
+              </div>
+            </div>
+          </header>
+
+          <main className="max-w-5xl mx-auto px-4 py-6 space-y-5 pb-12">
+
+            {/* RECIPE SELECTOR */}
+            <section>
+              <SectionLabel icon={<ChefHat size={16} />} text="Elegí tu receta" />
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-3">
+                {Object.values(RECIPES).map(r => (
+                  <button key={r.id} onClick={() => pickRecipe(r.id)} className="text-left rounded-2xl p-4 border-2 transition-all duration-200"
+                    style={{
+                      borderColor: recipeId === r.id ? C.accent : 'transparent',
+                      background:  recipeId === r.id ? C.acream : 'white',
+                      boxShadow:   recipeId === r.id ? `0 0 0 4px ${C.accent}28` : '0 1px 4px rgba(0,0,0,0.07)',
+                    }}>
+                    <span className="text-2xl">{r.icon}</span>
+                    <p className="font-bold text-sm mt-2 leading-tight" style={{ color: C.ink }}>{r.name}</p>
+                    <p className="text-xs mt-1 leading-snug" style={{ color: C.muted }}>{r.desc}</p>
+                  </button>
+                ))}
+              </div>
+            </section>
+
+            {/* GRID: INGREDIENTS + PARAMETERS */}
+            <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
+
+              {/* INGREDIENTS */}
+              <div className="lg:col-span-3 card p-5">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center gap-2">
+                    <Package size={17} style={{ color: C.primary }} />
+                    <div>
+                      <p className="font-bold text-base leading-tight" style={{ color: C.ink }}>Ingredientes</p>
+                      <p className="text-xs" style={{ color: C.muted }}>Editá cantidades y precios del mercado</p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Table */}
+                <div className="overflow-x-auto -mx-5 px-5">
+                  <table className="w-full min-w-[560px] text-sm">
+                    <thead>
+                      <tr style={{ borderBottom: `2px solid ${C.accent}35` }}>
+                        <Th>Ingrediente</Th>
+                        <Th right>Cantidad usada</Th>
+                        <Th right>Precio de compra</Th>
+                        <Th right>Costo</Th>
+                        <th className="w-8"></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {ings.map((ing, idx) => (
+                        <IngRow key={ing.id} ing={ing} even={idx % 2 === 0}
+                          onChange={(f, v) => updateIng(ing.id, f, v)}
+                          onRemove={() => removeIng(ing.id)}
+                        />
+                      ))}
+                    </tbody>
+                    <tfoot>
+                      <tr style={{ borderTop: `2px solid ${C.accent}35` }}>
+                        <td colSpan={3} className="pt-3 text-sm font-semibold" style={{ color: C.ink }}>Total ingredientes</td>
+                        <td className="pt-3 text-right font-bold whitespace-nowrap" style={{ color: C.primary }}>{fmtBs(calc.ingCost)}</td>
+                        <td></td>
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+
+                <button onClick={addIng}
+                  className="mt-4 flex items-center gap-2 text-sm font-semibold px-4 py-2.5 rounded-xl transition-all duration-150 active:scale-95"
+                  style={{ color: C.primary, background: `${C.primary}0E`, border: `1.5px dashed ${C.primary}45` }}>
+                  <Plus size={15} /> Agregar ingrediente
+                </button>
+              </div>
+
+              {/* PARAMETERS */}
+              <div className="lg:col-span-2 card p-5">
+                <div className="flex items-center gap-2 mb-5">
+                  <Calculator size={17} style={{ color: C.primary }} />
+                  <div>
+                    <p className="font-bold text-base leading-tight" style={{ color: C.ink }}>Parámetros</p>
+                    <p className="text-xs" style={{ color: C.muted }}>Configurá tu producción</p>
+                  </div>
+                </div>
+
+                <div className="space-y-5">
+                  {/* Piezas */}
+                  <div>
+                    <FieldLabel>Piezas / porciones que rinde</FieldLabel>
+                    <input type="number" min="1" value={pieces} onChange={e => setPieces(parseInt(e.target.value) || 1)} className="field" />
+                  </div>
+
+                  {/* Merma */}
+                  <div>
+                    <div className="flex justify-between items-baseline mb-2">
+                      <FieldLabel>Merma estimada</FieldLabel>
+                      <span className="text-base font-bold" style={{ color: C.accent }}>{waste}%</span>
+                    </div>
+                    <input type="range" min="0" max="20" step="1" value={waste} onChange={e => setWaste(+e.target.value)} />
+                    <div className="flex justify-between text-xs mt-1" style={{ color: C.muted }}><span>Sin merma</span><span>20%</span></div>
+                  </div>
+
+                  {/* Costos fijos */}
+                  <div>
+                    <FieldLabel>Costos fijos prorrateados</FieldLabel>
+                    <p className="text-xs mb-2" style={{ color: C.muted }}>Gas, electricidad, empaques para esta hornada</p>
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-semibold" style={{ color: C.muted }}>Bs.</span>
+                      <input type="number" min="0" step="0.5" value={fixed}
+                        onChange={e => setFixed(parseFloat(e.target.value) || 0)} className="field flex-1" />
+                    </div>
+                  </div>
+
+                  {/* Margen */}
+                  <div>
+                    <div className="flex justify-between items-baseline mb-2">
+                      <FieldLabel>Margen de ganancia deseado</FieldLabel>
+                      <span className="text-base font-bold" style={{ color: C.accent }}>{margin}%</span>
+                    </div>
+                    <input type="range" min="20" max="200" step="5" value={margin} onChange={e => setMargin(+e.target.value)} />
+                    <div className="flex justify-between text-xs mt-1" style={{ color: C.muted }}><span>20%</span><span>200%</span></div>
+
+                    {/* Profitability pill */}
+                    <div className="mt-3 flex items-start gap-2 rounded-xl p-3 text-xs font-medium"
+                      style={{
+                        background: profitMsg.kind === 'ok' ? '#ECFDF5' : profitMsg.kind === 'warn' ? '#FEF9EE' : '#EFF6FF',
+                        color:      profitMsg.kind === 'ok' ? '#065F46' : profitMsg.kind === 'warn' ? '#92400E' : '#1E40AF',
+                      }}>
+                      {profitMsg.kind === 'ok'
+                        ? <CheckCircle size={13} className="shrink-0 mt-0.5" />
+                        : <AlertTriangle size={13} className="shrink-0 mt-0.5" />
+                      }
+                      <span>{profitMsg.txt}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* RESULTS PANEL */}
+            <section className="rounded-2xl overflow-hidden" style={{ background: C.primary, boxShadow: '0 6px 24px rgba(11,79,108,0.3)' }}>
+              <div className="px-5 pt-5 pb-3 flex items-center gap-3" style={{ borderBottom: '1px solid rgba(255,255,255,0.10)' }}>
+                <div className="w-10 h-10 rounded-full flex items-center justify-center shrink-0" style={{ background: C.accent }}>
+                  <TrendingUp size={19} color="white" />
+                </div>
+                <div>
+                  <p className="text-white font-bold text-base leading-tight">Resultados de tu receta</p>
+                  <p className="text-xs mt-0.5" style={{ color: 'rgba(255,255,255,0.50)' }}>
+                    Calculado en tiempo real · {RECIPES[recipeId].name}
+                  </p>
+                </div>
+              </div>
+
+              <div className="p-4 grid grid-cols-2 md:grid-cols-4 gap-3">
+                <ResCard label="Costo total" value={fmtBs(calc.total)} sub="de la receta completa" />
+                <ResCard label="Costo por unidad" value={fmtBs(calc.cpu)} sub="incluyendo merma" />
+                <ResCard label="Precio sugerido" value={fmtBs(calc.price)} sub={`con ${margin}% de margen`} gold />
+                <ResCard label="Ganancia neta" value={fmtBs(calc.profit)} sub={`${fmtN(calc.profitPct, 0)}% por unidad`} green />
+              </div>
+
+              {calc.breakEven > 0 && (
+                <div className="px-5 pb-5">
+                  <div className="flex items-center gap-3 rounded-xl px-4 py-3" style={{ background: 'rgba(255,255,255,0.07)' }}>
+                    <Zap size={16} style={{ color: C.accent }} className="shrink-0" />
+                    <p className="text-sm" style={{ color: 'rgba(255,255,255,0.80)' }}>
+                      <span className="font-bold text-white">Punto de equilibrio:</span>{' '}
+                      necesitás vender al menos{' '}
+                      <span className="font-bold" style={{ color: C.alight }}>{calc.breakEven} unidades</span>{' '}
+                      para cubrir los costos fijos de esta hornada.
+                    </p>
+                  </div>
+                </div>
+              )}
+            </section>
+
+            {/* SCALER */}
+            <div className="card p-5">
+              <div className="flex items-center gap-2 mb-1">
+                <ScaleIcon size={17} style={{ color: C.primary }} />
+                <p className="font-bold text-base" style={{ color: C.ink }}>Escalador de producción</p>
+              </div>
+              <p className="text-xs mb-4" style={{ color: C.muted }}>Ingresá cuántas unidades querés hacer y te calculamos la lista de compras proporcional. Esta es la función que te ahorra tiempo.</p>
+
+              <div className="flex flex-wrap items-center gap-3 mb-4">
+                <div className="flex items-center gap-3 flex-1 min-w-[220px]">
+                  <span className="text-sm font-medium whitespace-nowrap" style={{ color: C.ink }}>Quiero producir</span>
+                  <input
+                    type="number" min="1" value={scale} placeholder={String(pieces)}
+                    onChange={e => setScale(e.target.value)}
+                    className="field text-center font-bold w-24"
+                    style={{ borderColor: `${C.accent}70` }}
+                  />
+                  <span className="text-sm font-medium" style={{ color: C.ink }}>unidades</span>
+                </div>
+                {scale && parseFloat(scale) > 0 && (
+                  <span className="text-xs font-semibold px-3 py-1.5 rounded-full" style={{ background: `${C.accent}18`, color: C.accent }}>
+                    ×{fmtN(parseFloat(scale) / pieces, 2)} de la receta base
+                  </span>
+                )}
+              </div>
+
+              {scaledIngs.length > 0 ? (
+                <div className="rounded-xl overflow-hidden border" style={{ borderColor: `${C.accent}35` }}>
+                  <div className="px-4 py-2.5 text-sm font-semibold flex items-center gap-2"
+                    style={{ background: `${C.accent}14`, color: C.primary }}>
+                    <ShoppingBag size={14} />
+                    Lista de compras para {scale} unidades
+                  </div>
+                  <div>
+                    {scaledIngs.map((i, idx) => (
+                      <div key={i.id} className="flex justify-between items-center px-4 py-3"
+                        style={{ background: idx % 2 === 0 ? 'white' : '#FAF7F2', borderTop: idx > 0 ? `1px solid ${C.accent}18` : 'none' }}>
+                        <span className="text-sm font-medium" style={{ color: C.ink }}>{i.name || <em style={{ color: C.muted }}>Sin nombre</em>}</span>
+                        <span className="text-sm font-bold" style={{ color: C.primary }}>
+                          {fmtN(i.scaledQty, i.usedUnit === 'unidad' ? 0 : 1)} {i.usedUnit}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="flex justify-between items-center px-4 py-3" style={{ background: `${C.primary}08`, borderTop: `2px solid ${C.accent}30` }}>
+                    <span className="text-sm font-bold" style={{ color: C.ink }}>Costo total estimado de compras</span>
+                    <span className="font-extrabold text-base" style={{ color: C.primary }}>
+                      {fmtBs(calc.total * (parseFloat(scale) / pieces))}
+                    </span>
+                  </div>
+                </div>
+              ) : (
+                <p className="text-sm italic" style={{ color: C.muted }}>
+                  Ingresá la cantidad deseada arriba para ver la lista de compras escalada.
+                </p>
+              )}
+            </div>
+
+            {/* CHEF TIP */}
+            <div className="rounded-2xl p-4 flex gap-4 border"
+              style={{ background: C.acream, borderColor: `${C.accent}40` }}>
+              <div className="shrink-0 w-11 h-11 rounded-full flex items-center justify-center"
+                style={{ background: C.accent, boxShadow: `0 2px 8px ${C.accent}60` }}>
+                <Lightbulb size={20} color="white" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-extrabold uppercase tracking-widest mb-1.5" style={{ color: C.accent }}>Tip del Chef</p>
+                <p key={tipIdx} className="text-sm font-medium leading-relaxed tip-text" style={{ color: '#4A3728' }}>
+                  "{TIPS[tipIdx].text}"
+                </p>
+                <p className="text-xs mt-2 font-medium" style={{ color: '#7C4D55' }}>— {TIPS[tipIdx].by}, CATEC</p>
+              </div>
+            </div>
+
+            {/* ACTIONS */}
+            <div className="flex flex-col sm:flex-row gap-3">
+              <button className="btn-primary flex-1" onClick={() => showToast('✅ Receta guardada correctamente')}>
+                <Save size={17} /> Guardar receta
+              </button>
+              <button className="btn-wa flex-1" onClick={shareWA}>
+                <Share2 size={17} /> Compartir por WhatsApp
+              </button>
+            </div>
+
+          </main>
+
+          {/* FOOTER */}
+          <footer className="py-5 px-4 text-center" style={{ borderTop: `1px solid ${C.primary}14` }}>
+            <p className="text-xs" style={{ color: C.muted }}>
+              Una herramienta gratuita para clientes de{' '}
+              <strong style={{ color: C.primary, fontWeight: 700 }}>CATEC</strong>
+              {' '}· Desarrollado por{' '}
+              <strong style={{ color: C.ink, fontWeight: 600 }}>erlanger-soft</strong>
+            </p>
+          </footer>
+
+          {/* TOAST */}
+          {toast && (
+            <div className="fixed bottom-6 left-1/2 z-50 toast" style={{ transform: 'translateX(-50%)' }}>
+              <div className="flex items-center gap-3 px-5 py-3 rounded-2xl shadow-2xl text-sm font-semibold text-white whitespace-nowrap"
+                style={{ background: C.primary, boxShadow: `0 8px 24px ${C.primary}60` }}>
+                <CheckCircle size={17} style={{ color: C.accent }} />
+                {toast}
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // ── Sub-components ───────────────────────────────────────────
+
+    function SectionLabel({ icon, text }) {
+      return (
+        <div className="flex items-center gap-2">
+          <span style={{ color: C.primary }}>{icon}</span>
+          <p className="font-bold text-base" style={{ color: C.ink }}>{text}</p>
+        </div>
+      );
+    }
+
+    function FieldLabel({ children }) {
+      return <p className="text-xs font-semibold uppercase tracking-wide mb-1.5" style={{ color: C.muted }}>{children}</p>;
+    }
+
+    function Th({ children, right }) {
+      return (
+        <th className={`py-2 text-xs font-semibold uppercase tracking-wide pb-3 ${right ? 'text-right pr-1' : 'text-left pr-2'}`}
+          style={{ color: C.muted }}>{children}</th>
+      );
+    }
+
+    function IngRow({ ing, onChange, onRemove, even }) {
+      const cost = ingredientCost(ing);
+      const rowBg = even ? 'transparent' : 'rgba(250,247,242,0.6)';
+      return (
+        <tr style={{ background: rowBg }}>
+          <td className="py-1.5 pr-2">
+            <input value={ing.name} onChange={e => onChange('name', e.target.value)}
+              placeholder="Nombre del ingrediente"
+              className="field field-sm w-full min-w-[120px]" />
+          </td>
+          <td className="py-1.5 px-1 text-right">
+            <div className="flex gap-1 justify-end">
+              <input type="number" min="0" step="any" value={ing.usedQty}
+                onChange={e => onChange('usedQty', e.target.value)}
+                className="field field-sm text-right w-16" />
+              <select value={ing.usedUnit} onChange={e => onChange('usedUnit', e.target.value)}
+                className="field field-sm px-1.5">
+                {QTY_UNITS.map(u => <option key={u}>{u}</option>)}
+              </select>
+            </div>
+          </td>
+          <td className="py-1.5 px-1 text-right">
+            <div className="flex gap-1 justify-end items-center">
+              <span className="text-xs" style={{ color: C.muted }}>Bs.</span>
+              <input type="number" min="0" step="any" value={ing.purchasePrice}
+                onChange={e => onChange('purchasePrice', e.target.value)}
+                className="field field-sm text-right w-14" />
+              <span className="text-xs" style={{ color: C.muted }}>/</span>
+              <select value={ing.purchaseUnit} onChange={e => onChange('purchaseUnit', e.target.value)}
+                className="field field-sm px-1.5">
+                {BUY_UNITS.map(u => <option key={u}>{u}</option>)}
+              </select>
+            </div>
+          </td>
+          <td className="py-1.5 pl-2 text-right">
+            <span className="text-sm font-bold whitespace-nowrap" style={{ color: C.primary }}>{fmtBs(cost)}</span>
+          </td>
+          <td className="py-1.5 pl-1">
+            <button onClick={onRemove}
+              className="p-1.5 rounded-lg transition-colors"
+              style={{ color: '#B0B0B0' }}
+              onMouseEnter={e => e.currentTarget.style.color = C.danger}
+              onMouseLeave={e => e.currentTarget.style.color = '#B0B0B0'}>
+              <Trash2 size={14} />
+            </button>
+          </td>
+        </tr>
+      );
+    }
+
+    function ResCard({ label, value, sub, gold, green }) {
+      const bg    = gold  ? C.accent : 'rgba(255,255,255,0.07)';
+      const valC  = gold  ? 'white'  : green ? '#6EE7B7' : 'white';
+      const labC  = gold  ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.55)';
+      const subC  = gold  ? 'rgba(255,255,255,0.70)' : 'rgba(255,255,255,0.38)';
+      return (
+        <div className="rounded-xl p-3.5" style={{ background: bg }}>
+          <p className="text-xs font-semibold uppercase tracking-wide leading-none" style={{ color: labC }}>{label}</p>
+          <p className="text-xl font-extrabold mt-1.5 leading-none" style={{ color: valC }}>{value}</p>
+          <p className="text-xs mt-1.5 leading-snug" style={{ color: subC }}>{sub}</p>
+        </div>
+      );
+    }
+
+    // ── Mount ────────────────────────────────────────────────────
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
